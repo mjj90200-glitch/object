@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 output/
+testdata/*.json
 *.txt
 venv/
 .env
