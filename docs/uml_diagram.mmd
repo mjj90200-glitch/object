@@ -1,0 +1,95 @@
+classDiagram
+    direction TB
+
+    class IProblemGenerator {
+        <<interface / ABC>>
+        +generate() MathProblem
+        +get_operator_symbol() str
+    }
+
+    class IFileExporter {
+        <<interface / ABC>>
+        +export(collection) str
+    }
+
+    class MathProblem {
+        <<ADT / Value Object>>
+        -int operand_a
+        -int operand_b
+        -str operator_symbol
+        +__str__() str
+        +get_answer() int
+    }
+
+    class AdditionStrategy {
+        +generate() MathProblem
+        +get_operator_symbol() str
+    }
+
+    class SubtractionStrategy {
+        +generate() MathProblem
+        +get_operator_symbol() str
+    }
+
+    class ProblemCollection {
+        -List _problems
+        +add(problem) void
+        +__iter__() Iterator
+        +__len__() int
+        +__getitem__(index) MathProblem
+    }
+
+    class TextFileExporter {
+        -str _output_dir
+        +export(collection) str
+        -_ensure_output_dir() void
+    }
+
+    class TestDataExporter {
+        -str _output_dir
+        +export(collection) str
+        +load(filepath) ProblemCollection
+    }
+
+    class GeneratorContext {
+        -IProblemGenerator _strategy
+        -ProblemCollection _collection
+        +set_strategy(strategy) void
+        +generate_batch(count) void
+        +generate_unique_mixed_batch(count, *strategies) void
+        +get_collection() ProblemCollection
+    }
+
+    class InteractiveQuiz {
+        -ProblemCollection _collection
+        -QuizResult _result
+        +run() QuizResult
+        +get_result() QuizResult
+    }
+
+    class QuizResult {
+        +int total
+        +int correct
+        +List wrong_items
+        +wrong_count int
+        +score_percent float
+    }
+
+    IProblemGenerator <|.. AdditionStrategy : implements
+    IProblemGenerator <|.. SubtractionStrategy : implements
+    IFileExporter <|.. TextFileExporter : implements
+
+    GeneratorContext o-- IProblemGenerator : has-a (依赖抽象)
+    GeneratorContext o-- ProblemCollection : owns (组合)
+    ProblemCollection o-- MathProblem : contains (包含)
+    GeneratorContext ..> MathProblem : creates
+
+    AdditionStrategy ..> MathProblem : creates
+    SubtractionStrategy ..> MathProblem : creates
+
+    TextFileExporter ..> ProblemCollection : reads
+    TestDataExporter ..> ProblemCollection : reads/writes
+
+    InteractiveQuiz o-- ProblemCollection : has-a
+    InteractiveQuiz o-- QuizResult : has-a
+    InteractiveQuiz ..> MathProblem : reads
